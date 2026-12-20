@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV &amp; Cover Letter Studio</title>
+<meta name="claude:search" content="A personal job-application workbench on a pastel watercolour sky of blue, mint, pink, peach and yellow with sparkle dust and a few floating hearts: paste a job post and Claude tailors a CV and cover letter from a saved set of career facts. Saved applications can be reopened, given a status or rewritten. Each generated application is also logged to a job-search spreadsheet. Its blocks can be dragged into a custom layout. Like a small applicant tracking tool or CV builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--base:light-dark(#ece4f1,#1c1a36);--wc-blue:light-dark(#a8c6ef,#2b3f7a);--wc-mint:light-dark(#8ed7cd,#1e5a62);--wc-pink:light-dark(#f6b4d0,#6a3367);--wc-peach:light-dark(#f8a89a,#7b3e4e);--wc-yellow:light-dark(#f3e299,#625b3a);--wc-lilac:light-dark(#dccbee,#3e3072);--ink:light-dark(#3b2a4a,#fbf3ff);--card:light-dark(rgba(255,255,255,.8),rgba(36,30,66,.82));--line:light-dark(#efc9dd,#7a5a8e);--mute:light-dark(#6e5478,#e2cdee);--pink:light-dark(#c8457e,#b83f74);--pinkink:light-dark(#b83f74,#ffb8d6);--field:light-dark(#fffafc,#2c2550);--cloud:light-dark(#fbe6ef,#4a3a6e);--glow:light-dark(rgba(200,69,126,.16),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(38% 42% at 10% 10%,var(--wc-blue),transparent 72%),radial-gradient(30% 36% at 4% 46%,var(--wc-mint),transparent 72%),radial-gradient(34% 34% at 8% 82%,var(--wc-yellow),transparent 72%),radial-gradient(34% 30% at 40% 62%,var(--wc-pink),transparent 72%),radial-gradient(30% 34% at 40% 8%,var(--wc-pink),transparent 70%),radial-gradient(34% 36% at 82% 8%,var(--wc-peach),transparent 70%),radial-gradient(26% 34% at 96% 30%,var(--wc-yellow),transparent 70%),radial-gradient(26% 30% at 92% 52%,var(--wc-mint),transparent 70%),radial-gradient(40% 36% at 88% 88%,var(--wc-peach),transparent 72%),radial-gradient(36% 30% at 50% 98%,var(--wc-blue),transparent 72%),radial-gradient(30% 30% at 50% 34%,var(--wc-lilac),transparent 72%),var(--base) fixed;position:relative}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky .wc{position:absolute;border-radius:50%;filter:blur(48px);opacity:.75}
+.sky .dust{position:absolute;inset:0;width:100%;height:100%}
+.sky .dust circle{fill:light-dark(#fff,#fff6fd)}
+.sky .tw{animation:tw var(--d,4s) ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.sky .ht{position:absolute;opacity:.8;filter:drop-shadow(0 4px 8px light-dark(rgba(240,150,180,.25),rgba(0,0,0,.3)));animation:fl var(--d,9s) ease-in-out infinite alternate}
+@keyframes fl{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 6deg))}}
+@media(prefers-reduced-motion:reduce){.sky .ht,.sky .tw{animation:none}}
+.page{position:relative;z-index:1;max-width:1100px;margin:auto;padding:0 16px 110px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.page>*{grid-column:1/-1}.page>.half{grid-column:auto}
+@media(max-width:900px){.page>.half{grid-column:1/-1}}
+.page>[hidden],.page>.pending{display:none}
+.arr .page>.pending{display:block}
+.arr [data-block]{outline:3px dashed var(--pink);outline-offset:6px;border-radius:22px}
+.handle{display:none}
+.arr .handle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--pink);color:#fff;border-radius:12px;padding:4px 6px 4px 10px;margin-bottom:10px;font:600 14px Nunito,sans-serif;touch-action:none;cursor:grab;user-select:none}
+.handle b{flex:1;min-width:8em}
+.handle button{background:#fff;color:#b0145d;border:0;border-radius:8px;min-height:36px;min-width:36px;padding:4px 10px;font:600 14px Nunito,sans-serif;cursor:pointer}
+.dragging{opacity:.55}
+.arrbar [hidden]{display:none}
+.arrbar{position:fixed;right:16px;bottom:16px;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px)}
+.arrmsg{background:var(--card);border-radius:999px;padding:4px 12px;font-size:14px}.arrmsg:empty{display:none}
+#b-dl .dlrow{margin:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,52px);color:light-dark(#5b3470,#fff);text-shadow:0 0 18px light-dark(rgba(255,255,255,.95),rgba(226,122,168,.55)),0 2px 0 light-dark(rgba(255,255,255,.9),rgba(0,0,0,.25))}
+h2{font-size:22px;margin-bottom:12px}h3{font-size:17px}
+header{padding:28px 0 0}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav button{background:light-dark(rgba(255,255,255,.72),rgba(44,37,80,.85));border:2px solid light-dark(#fff,#7a5a8e);color:var(--pinkink);border-radius:999px;padding:8px 18px;min-height:44px;font:600 15px Nunito,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--pink);color:#fff;border-color:#fff;box-shadow:0 4px 14px var(--glow)}
+section[hidden]{display:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(6px);box-shadow:0 10px 30px var(--glow)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;font:16px/1.45 Nunito,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--pink);background:var(--field);color:var(--pinkink);font:600 15px Nunito,sans-serif;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,#c8457e,#a8457a);border-color:#fff;color:#fff;font-size:17px;padding:12px 26px;box-shadow:0 6px 18px var(--glow)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.big{width:100%;justify-content:center;min-height:64px;font-size:18px;border-radius:18px}
+.btn.big:disabled{opacity:1;color:var(--ink);background:linear-gradient(120deg,var(--wc-blue),var(--wc-pink) 50%,var(--wc-peach))}
+.dlrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.warn{background:light-dark(#fdeef4,#3a2246);border:1px solid var(--pink);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.status{font-size:14px;margin-top:10px;min-height:1.5em}
+.status.err{color:var(--pinkink);font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.tabs2{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs2 button{border:0;background:transparent;color:var(--mute);font:600 15px Nunito,sans-serif;padding:8px 10px;min-height:40px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs2 button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
+.paper{background:#fff;color:#111;border-radius:6px;padding:28px 30px;font:14px/1.45 Inter,Arial,sans-serif;box-shadow:0 1px 0 var(--line)}
+.paper h4{font:600 20px "Space Grotesk",Arial,sans-serif;margin:0}
+.paper .sub{font-weight:600;color:#333;margin:2px 0}
+.paper{font-family:Aptos,Calibri,Arial,sans-serif}
+.paper .tag{font-weight:700;color:#404040;margin:2px 0}
+.paper .lnk{color:#467886}
+.paper .contact{color:#000;margin-bottom:14px;overflow-wrap:anywhere}
+.paper h5{font:600 14px Inter,Arial,sans-serif;border-bottom:1px solid #111;margin:14px 0 6px;padding-bottom:2px}
+.paper .job{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-top:8px;flex-wrap:wrap}
+.paper .role2{display:flex;justify-content:space-between;gap:10px;font-style:italic;margin-top:4px;flex-wrap:wrap}
+.paper ul{margin:3px 0;padding-left:18px}.paper p{margin:4px 0}
+.letter{white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+.apps{display:grid;gap:10px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.app h3{font-size:17px}.app .meta{font-size:14px;color:var(--mute)}
+.app .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.app select{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+@media(max-width:600px){.app{grid-template-columns:minmax(0,1fr)}.app .acts{justify-content:flex-start}}
+.jobcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--field)}
+.jobcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.spin{width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.search{max-width:320px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="page" id="page">
+<header data-block="title" data-name="Title">
+  <h1>CV &amp; Cover Letter Studio</h1>
+</header>
+<nav role="tablist" data-block="tabs" data-name="Tabs">
+  <button role="tab" id="t-tailor" aria-selected="true" data-v="tailor">Tailor</button>
+  <button role="tab" id="t-apps" aria-selected="false" data-v="apps">Applications <span id="appCount"></span></button>
+  <button role="tab" id="t-facts" aria-selected="false" data-v="facts">My facts</button>
+</nav>
+  <div id="storeWarn" class="warn" hidden></div>
+  <div class="card" id="b-dl" data-scope="t" data-block="dl" data-name="Download buttons" data-view="tailor">
+    <div class="ph"><button class="btn primary big" type="button" disabled>Your tailored CV and cover letter will appear here</button><p class="note" style="text-align:center">Generate below, then this turns into Word download buttons.</p></div>
+  </div>
+  <div class="card pending" id="b-main" data-scope="t" data-block="main" data-name="CV preview" data-view="tailor"><p class="note ph">The CV, cover letter and fit preview appear here after you generate.</p></div>
+  <div class="card pending" id="b-acts" data-scope="t" data-block="acts" data-name="Copy &amp; sheet buttons" data-view="tailor"><p class="note ph">Copy and Add to sheet buttons appear here after you generate.</p></div>
+  <form class="card" id="jobForm" data-block="newjob" data-name="New job" data-view="tailor">
+    <h2>New job</h2>
+    <label for="jLink">Job link <small>(goes into your Google Sheet)</small></label>
+    <input id="jLink" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
+    <label for="jPost">Job post</label>
+    <textarea id="jPost" rows="12" placeholder="Paste the full job description here"></textarea>
+    <div class="btns">
+      <button class="btn primary" id="go" type="submit">Generate CV &amp; cover letter</button>
+      <button class="btn" id="clearForm" type="button">Clear</button>
+    </div>
+    <div class="status" id="goStatus" role="status"></div>
+  </form>
+
+  <section id="v-apps" hidden data-block="apps" data-name="Applications">
+    <div class="card">
+      <h2>Applications</h2>
+      <input class="search" id="appSearch" type="search" placeholder="Search company or role" aria-label="Search applications">
+      <div class="apps" id="appList"></div>
+    </div>
+    <div class="card" id="appResultCard" data-scope="a" hidden style="margin-top:16px"><div id="appResult"></div></div>
+  </section>
+
+  <section id="v-facts" hidden data-block="facts" data-name="My facts">
+    <div class="card">
+      <h2>My facts</h2>
+      <p class="note" style="margin-top:0">Everything Claude may use. Keep it true and complete; the tailoring picks and rewords from here.</p>
+      <h3 style="margin-top:16px">Connections <small style="font-weight:400">(optional)</small></h3>
+      <label for="fSheet">Google Sheet link <small>(each new application is added as a row: Company, Job title, Status, Stage, Outreach, Job post URL, Application date, Salary, Notes)</small></label>
+      <input id="fSheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…">
+      <label for="fDrive">Google Drive folder link <small>(the Word CV and cover letter are saved here)</small></label>
+      <input id="fDrive" type="url" placeholder="https://drive.google.com/drive/folders/…">
+      <h3 style="margin-top:20px">Your CV facts</h3>
+      <div class="row">
+        <div><label for="fName">Name</label><input id="fName"></div>
+        <div><label for="fHeadline">Headline</label><input id="fHeadline"></div>
+      </div>
+      <label for="fTagline">Tagline <small>(bold grey line under your name; Claude may reorder it to fit the job)</small></label>
+      <input id="fTagline">
+      <label for="fContact">Contact line <small>(printed exactly as written; write links as [LinkedIn](https://…))</small></label>
+      <input id="fContact">
+      <label for="fSign">Cover letter sign-off line <small>(printed under your name after "Best regards," at the end of each letter; links as [GitHub](https://…))</small></label>
+      <input id="fSign">
+      <label for="fAddress">Postal address for letters <small>(optional, e.g. "Musterstraße 1, 10115 Berlin"; leave empty to show only your city)</small></label>
+      <input id="fAddress">
+      <div class="row">
+        <div><label for="fStart">Earliest start date or notice period <small>(said in every letter)</small></label><input id="fStart" placeholder="e.g. 1 February 2027, or one month's notice"></div>
+        <div><label for="fSalary">Salary expectation <small>(gross per year; used only when the ad asks)</small></label><input id="fSalary" placeholder="e.g. €75,000–80,000 gross per year"></div>
+      </div>
+      <label for="fAbout">About me</label>
+      <textarea id="fAbout" rows="6"></textarea>
+      <h3 style="margin-top:20px">Work experience</h3>
+      <div id="jobsBox"></div>
+      <div class="btns"><button class="btn small" id="addJob" type="button">Add a job</button></div>
+      <label for="fSideTitle">Side projects section title <small>(heading on your CV)</small></label>
+      <input id="fSideTitle" placeholder="Side Projects">
+      <label for="fAI">Side projects <small>(one per line, e.g. open-source work, AI experiments, volunteering)</small></label>
+      <textarea id="fAI" rows="4"></textarea>
+      <label for="fSkills">Skills</label><textarea id="fSkills" rows="2"></textarea>
+      <label for="fTools">Tools</label><textarea id="fTools" rows="3"></textarea>
+      <label for="fLangs">Languages</label><input id="fLangs">
+      <label for="fEdu">Education <small>(one per line)</small></label><textarea id="fEdu" rows="2"></textarea>
+      <label for="fCerts">Certificates <small>(optional, one line)</small></label><input id="fCerts">
+      <label for="fExtra">Extra facts and preferences <small>(not printed directly; for cover letters, e.g. why you're moving, notice period)</small></label>
+      <textarea id="fExtra" rows="4"></textarea>
+      <div class="btns"><button class="btn primary" id="saveFacts" type="button">Save facts</button></div>
+      <div class="status" id="factsStatus" role="status"></div>
+    </div>
+  </section>
+</div>
+<div class="arrbar" id="arrbar">
+  <button class="btn" type="button" id="arrToggle">Arrange layout</button>
+  <span id="arrTools" hidden><button class="btn" type="button" id="arrReset">Reset</button> <button class="btn primary" type="button" id="arrDone">Done</button></span>
+  <span class="arrmsg" id="arrMsg" role="status"></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUSES=['Applied','1st Interview','Interview Loops','Rejected','No Offer'];
+const SHEET_SERVER='Google Sheets',sheetId=()=>{const v=String(profile.sheet||'').trim();const m=v.match(/\/spreadsheets\/d\/([\w-]+)/);return m?m[1]:(/^[\w-]{20,}$/.test(v)?v:'')};
+const DRIVE_SERVER='Google Drive',driveFolder=()=>{const v=String(profile.drive||'').trim();const m=v.match(/\/folders\/([\w-]+)/);return m?m[1]:(/^[\w-]{20,}$/.test(v)?v:'')};
+let mcp=null;
+const LS='manifesto-v2';
+let db=null,sample=null,downloads=null,storeReady=false;
+let profile=emptyProfile(),apps=[],current=null,busy=false;
+
+function emptyProfile(){return{name:'',headline:'',tagline:'',contact:'',letterSign:'',about:'',jobs:[],ai:'',skills:'',tools:'',languages:'',education:'',certs:'',extra:''}}
+function newJob(){return{title:'',company:'',city:'',dates:'',intro:'',earlier:'',bullets:''}}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+/* ---------- views ---------- */
+function show(v){
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  for(const el of document.querySelectorAll('[data-view=tailor]'))el.hidden=v!=='tailor';
+  $('#v-apps').hidden=v!=='apps';$('#v-facts').hidden=v!=='facts';
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+}
+for(const b of document.querySelectorAll('nav button'))b.addEventListener('click',()=>show(b.dataset.v));
+const h0=location.hash.slice(1);if(['apps','facts'].includes(h0))show(h0);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['tailor','apps','facts'].includes(h))show(h)});
+
+/* ---------- facts form ---------- */
+const F={sheet:'#fSheet',drive:'#fDrive',sideTitle:'#fSideTitle',name:'#fName',headline:'#fHeadline',tagline:'#fTagline',letterSign:'#fSign',address:'#fAddress',start:'#fStart',salary:'#fSalary',contact:'#fContact',about:'#fAbout',ai:'#fAI',skills:'#fSkills',tools:'#fTools',languages:'#fLangs',education:'#fEdu',certs:'#fCerts',extra:'#fExtra'};
+function fillFacts(){
+  for(const k in F)$(F[k]).value=profile[k]||'';
+  renderJobs();
+}
+function renderJobs(){
+  $('#jobsBox').innerHTML=profile.jobs.map((j,i)=>`
+  <div class="jobcard" data-i="${i}">
+    <div class="top"><b>${esc(j.company||'New job')}</b>
+      <span class="btns" style="margin:0">
+        <button class="btn small" type="button" data-a="up" ${i?'':'disabled'} aria-label="Move up">↑</button>
+        <button class="btn small" type="button" data-a="down" ${i<profile.jobs.length-1?'':'disabled'} aria-label="Move down">↓</button>
+        <button class="btn small" type="button" data-a="del">Remove</button>
+      </span></div>
+    <div class="row">
+      <div><label for="jt${i}">Title</label><input id="jt${i}" data-k="title" value="${esc(j.title)}"></div>
+      <div><label for="jc${i}">Company</label><input id="jc${i}" data-k="company" value="${esc(j.company)}"></div>
+    </div>
+    <div class="row">
+      <div><label for="jy${i}">City</label><input id="jy${i}" data-k="city" value="${esc(j.city)}"></div>
+      <div><label for="jd${i}">Dates <small>(for this title)</small></label><input id="jd${i}" data-k="dates" value="${esc(j.dates)}" placeholder="MM/YYYY – MM/YYYY"></div>
+    </div>
+    <label for="ji${i}">Intro line <small>(optional, printed as a plain sentence under the job title)</small></label>
+    <input id="ji${i}" data-k="intro" value="${esc(j.intro||'')}">
+    <label for="je${i}">Earlier titles at this employer <small>(one per line: Title | dates)</small></label>
+    <textarea id="je${i}" data-k="earlier" rows="2" placeholder="Junior Designer | 03/2019 – 06/2021">${esc(j.earlier)}</textarea>
+    <label for="jb${i}">Achievements <small>(one per line; "Label: text" keeps a bold label)</small></label>
+    <textarea id="jb${i}" data-k="bullets" rows="6">${esc(j.bullets)}</textarea>
+  </div>`).join('')||'<p class="note">No jobs yet.</p>';
+}
+$('#jobsBox').addEventListener('input',e=>{
+  const c=e.target.closest('.jobcard');if(!c||!e.target.dataset.k)return;
+  profile.jobs[+c.dataset.i][e.target.dataset.k]=e.target.value;
+});
+$('#jobsBox').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=+b.closest('.jobcard').dataset.i,J=profile.jobs;
+  if(b.dataset.a==='del'){if(b.dataset.sure){J.splice(i,1);renderJobs()}else{b.dataset.sure=1;b.textContent='Confirm remove'}return}
+  const k=b.dataset.a==='up'?i-1:i+1;[J[i],J[k]]=[J[k],J[i]];renderJobs();
+});
+$('#addJob').addEventListener('click',()=>{profile.jobs.unshift(newJob());renderJobs();$('#jt0').focus()});
+function readFacts(){for(const k in F)profile[k]=$(F[k]).value;return profile}
+$('#saveFacts').addEventListener('click',async()=>{
+  const st=$('#factsStatus');
+  if(!storeReady){st.className='status err';st.textContent='Still loading your saved facts. Try again in a moment.';return}
+  readFacts();
+  try{await saveProfile();st.className='status';st.textContent='Saved.'}
+  catch(e){st.className='status err';st.textContent='Could not save: '+(e&&e.message||e)}
+});
+
+/* ---------- storage ---------- */
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}}
+function lsSet(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch{}}
+async function saveProfile(){
+  const data=JSON.parse(JSON.stringify(profile));
+  if(db)await db.doc('profile/main').set(data);
+  else{const s=lsGet()||{};s.profile=data;lsSet(s)}
+}
+async function saveApp(a){
+  const data=JSON.parse(JSON.stringify(a));delete data.id;
+  if(db)await db.collection('apps').doc(a.id).set(data);
+  else{const s=lsGet()||{};s.apps=(s.apps||[]).filter(x=>x.id!==a.id);s.apps.push(a);lsSet(s)}
+}
+async function deleteApp(id){
+  if(db)await db.collection('apps').doc(id).delete();
+  else{const s=lsGet()||{};s.apps=(s.apps||[]).filter(x=>x.id!==id);lsSet(s)}
+}
+function useLocal(msg){
+  $('#storeWarn').hidden=false;$('#storeWarn').textContent=msg;
+  const s=lsGet()||{};profile=Object.assign(emptyProfile(),s.profile||{});apps=s.apps||[];
+  storeReady=true;fillFacts();renderApps();
+}
+function newId(){return 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* ---------- prompt ---------- */
+function factsText(p){
+  const jobs=p.jobs.map(j=>`### ${j.title} | ${j.company} | ${j.city} | ${j.dates}`+(String(j.intro||'').trim()?`\nIntro line: ${j.intro.trim()}`:'')+
+    (j.earlier.trim()?`\nEarlier titles at this employer:\n${j.earlier.trim()}`:'')+
+    `\nAchievements:\n${j.bullets.split('\n').filter(x=>x.trim()).map(x=>'- '+x.trim()).join('\n')}`).join('\n\n');
+  return `NAME: ${p.name}\nHEADLINE: ${p.headline}\nTAGLINE: ${p.tagline||''}\nABOUT:\n${p.about}\n\nWORK EXPERIENCE (newest first):\n${jobs}\n\nSIDE PROJECTS:\n${p.ai}\n\nSKILLS: ${p.skills}\nTOOLS: ${p.tools}\nLANGUAGES: ${p.languages}\nEDUCATION:\n${p.education}\nCERTIFICATES: ${p.certs}\nEARLIEST START DATE / NOTICE PERIOD: ${p.start||''}\nSALARY EXPECTATION: ${p.salary||''}\n\nEXTRA FACTS (for the cover letter only):\n${p.extra}`;
+}
+function buildPrompt(p,job){
+  return `You are an expert CV writer. Tailor the candidate's CV and write a cover letter for the job below.
+
+STRICT RULES
+- Use ONLY facts in CANDIDATE FACTS. Never invent or inflate numbers, employers, titles, dates, tools, languages, degrees or certificates. You may reword, reorder, shorten and choose which achievements to show.
+- Keep every employer, every title and every date exactly as given. Keep jobs in the given order.
+- When a job lists "Earlier titles at this employer", return each earlier title with its own dates in "earlier", and place each achievement under the title it best belongs to (never move achievements to another employer). Every title must keep at least one bullet.
+- Mirror the job post's key terms where the facts truly support them.
+- CV should fit about two A4 pages: 3–5 bullets for recent jobs, 2–3 for older ones. Bullets start with an optional short label ending in a colon, e.g. "Go-to-market launch: …".
+- ABOUT: 50–90 words in total.
+- COVER LETTER FORMAT (German business-letter standard; the page adds the sender and recipient blocks, date, subject line, greeting and sign-off itself, so write the body only):
+  1. Opening paragraph: one or two sentences naming the role and the company and the specific thing in the post that draws the candidate, opening with a concrete hook. Never start with "I'm applying", "I am writing to apply", "I hereby apply", "With great interest" or similar stock openers.
+  2. A paragraph on the scale of relevant experience, with concrete numbers from the facts.
+  3. A paragraph starting "Why [company]?" answering it in the candidate's voice.
+  4. A paragraph starting "What's my signature strength?" that ends with "Here's what I can bring to [company] from day one:"
+  5. Exactly three bullet paragraphs, each starting with "• " then a short label, a colon, and 1–2 sentences of evidence from the facts matched to the post's requirements.
+  6. A paragraph starting "What excites me about [company] is…" about its culture or mission as described in the post.
+  7. A closing paragraph on what the candidate brings. If EARLIEST START DATE / NOTICE PERIOD in the facts is filled, state it; if it is empty, do not mention a start date at all. Only if the post asks for salary expectations AND SALARY EXPECTATION in the facts is filled, add one sentence giving it as a gross annual figure; otherwise never mention salary. Never write placeholders. End in the indicative: "I look forward to discussing how I can contribute." (no "would be happy if").
+  260–340 words in total, so the letter fits on one A4 page. Specific, warm, confident; no clichés and no invented facts about the company beyond the post.
+- Write everything in English.
+
+Return ONLY JSON with this shape:
+{"company":string (the hiring company's name: look in the post, the link and any "About us" text; if a recruiter posts for an unnamed client, write the recruiter's name; "" only if truly no name appears),"role":string (the exact job title in the post),"headline":string,"tagline":string (3-5 focus areas separated by " | ", taken from TAGLINE, SKILLS and the facts, ordered to match the job),"about":string (1-2 short paragraphs separated by \\n\\n),"jobs":[{"title":string,"company":string,"city":string,"dates":string,"intro":string (the job's intro line, lightly tailored, or "" if it has none),"bullets":[string],"earlier":[{"title":string,"dates":string,"bullets":[string]}]}],"ai":[string],"skills":string,"tools":string,"languages":string,"education":[string],"certs":string,"location":string (where the job is based, as "City, Country", from the post; "" if not stated),"recipient":{"contact":string (full name of the person the post says to send the application to or who is named as the contact; "" if none),"department":string ("" if none),"street":string (the company's street address from the post; "" if not stated),"postcodeCity":string (e.g. "10119 Berlin"; "" if not stated)},"reference":string (the job reference or ID number in the post; "" if none),"coverLetter":string (ONLY the letter body: no greeting, no sign-off, no name; paragraphs separated by \n\n; see COVER LETTER FORMAT),"fit":[string] (3-5 reasons this candidate fits),"gaps":[string] (requirements in the post the facts do not cover; empty if none),"keywords":[string] (6-10 key terms from the post)}
+
+JOB LINK: ${job.link||'(none)'}
+JOB POST
+"""
+${job.post}
+"""
+
+CANDIDATE FACTS
+${factsText(p)}`;
+}
+
+/* ---------- generate ---------- */
+async function generate(job){
+  if(!sample)throw new Error('Asking Claude is not available in this view. Open the app on claude.ai while signed in.');
+  const r=await sample.json(buildPrompt(readFacts(),job),{modelTier:'complex',cache:false});
+  if(!r||!Array.isArray(r.jobs)||!r.coverLetter)throw new Error('Claude sent an incomplete answer. Press the button again.');
+  return r;
+}
+function errText(e){
+  if(e&&e.code==='rate_limited')return 'You have hit a usage limit. Wait a few minutes and try again.';
+  if(e&&e.code==='not_granted')return 'Permission to ask Claude was not given. Allow it when the page asks, then try again.';
+  return (e&&e.message)||'Something went wrong. Try again.';
+}
+const jobFields=['#jLink','#jPost'];
+const findUrl=t=>{const m=String(t).match(/https?:\/\/[^\s<>"')\]]+/);return m?m[0].replace(/[.,;]+$/,''):''};
+function clearJob(){for(const s of jobFields)$(s).value=''}
+$('#clearForm').addEventListener('click',()=>{clearJob();$('#goStatus').textContent=''});
+$('#jobForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const st=$('#goStatus');
+  const post=$('#jPost').value.trim();const job={company:'',role:'',link:$('#jLink').value.trim()||findUrl(post),market:'',post};
+  if(job.post.length<80){st.className='status err';st.textContent='Paste the full job post first.';$('#jPost').focus();return}
+  if(!storeReady){st.className='status err';st.textContent='Still loading your facts. Try again in a moment.';return}
+  if(!profile.jobs.length){st.className='status err';st.textContent='Add your facts under My facts first.';return}
+  busy=true;$('#go').disabled=true;st.className='status';st.innerHTML='<span class="spin"></span> Generating… this usually takes 30–90 seconds.';
+  try{
+    const result=await generate(job);
+    let company=String(result.company||'').trim(),role=String(result.role||'').trim();
+    if(!company||!role){
+      st.innerHTML='<span class="spin"></span> Finding the company name…';
+      try{const x=await sample.json('From this job post and link, return ONLY JSON {"company":string,"role":string}: the hiring company name and the job title. Use "" if not present.\nLINK: '+(job.link||'(none)')+'\nPOST:\n'+job.post.slice(0,12000),{modelTier:'quick',cache:false});
+        company=company||String(x&&x.company||'').trim();role=role||String(x&&x.role||'').trim()}catch{}
+      result.company=company;result.role=role;
+    }
+    const a={id:newId(),...job,company,role,status:'Applied',created:today(),result};
+    apps.push(a);renderApps();
+    current=a;showTailor(a);
+    clearJob();
+    $('#b-dl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    const msgs=[];
+    try{await saveApp(a);msgs.push('Saved to Applications.')}catch(err){msgs.push('Not saved to Applications: '+errText(err))}
+    st.innerHTML='<span class="spin"></span> Saving to Google Drive and your sheet…';
+    msgs.push(await saveToDrive(a));
+    msgs.push(await addToSheet(a));
+    if(!a.company)msgs.push('No company name was found in the post, so fill it in the sheet yourself.');
+    st.textContent='Done. '+msgs.join(' ')+' The job post was cleared for the next one.';
+    showTailor(a);
+    const rs=$('#b-acts [data-s]');if(rs)rs.textContent=msgs.join(' ');
+  }catch(err){st.className='status err';st.textContent=errText(err)}
+  finally{busy=false;$('#go').disabled=false}
+});
+
+/* ---------- result rendering ---------- */
+function bullet(b){const m=String(b).match(/^([^:]{2,60}):\s+(.*)$/s);return '<li>'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(b))+'</li>'}
+function list(a){return a&&a.length?'<ul>'+a.map(bullet).join('')+'</ul>':''}
+function cvHTML(r,p){
+  const jobs=(r.jobs||[]).map(j=>`<div class="job"><span>${esc(j.title)} | ${esc(j.company)}${j.city?' | '+esc(j.city):''}</span><span>${esc(j.dates)}</span></div>${j.intro?'<p>'+esc(j.intro)+'</p>':''}${list(j.bullets)}`+
+    (j.earlier||[]).map(x=>`<div class="role2"><span>${esc(x.title)}</span><span>${esc(x.dates)}</span></div>${list(x.bullets)}`).join('')).join('');
+  return `<h4>${esc(p.name)}${r.headline?' – '+esc(r.headline):''}</h4>
+  ${(r.tagline||p.tagline)?'<div class="tag">'+esc(r.tagline||p.tagline)+'</div>':''}
+  <div class="contact">${contactParts(p.contact).map(x=>x.url?'<u class="lnk">'+esc(x.t)+'</u>':esc(x.t)).join('')}</div>
+  <h5>About Me</h5>${String(r.about||'').split(/\n\s*\n/).map(x=>'<p>'+esc(x)+'</p>').join('')}
+  <h5>Work Experience</h5>${jobs}
+  <h5>Education</h5>${(r.education||[]).map(x=>'<p>'+esc(x)+'</p>').join('')}
+  ${r.certs?'<h5>Certificates</h5><p>'+esc(r.certs)+'</p>':''}
+  ${r.ai&&r.ai.length?'<h5>'+esc(sideTitle())+'</h5>'+list(r.ai):''}
+  <h5>Skills &amp; Tools</h5><p><b><i>Skills:</i></b> ${esc(r.skills)}</p><p><b><i>Tools:</i></b> ${esc(r.tools)}</p>
+  <h5>Languages</h5><p>${esc(r.languages)}</p>`;
+}
+function cvText(r,p){
+  const L=[`${p.name}${r.headline?' – '+r.headline:''}`,...((r.tagline||p.tagline)?[r.tagline||p.tagline]:[]),plainContact(p.contact),'','ABOUT ME',r.about||'','','WORK EXPERIENCE'];
+  for(const j of r.jobs||[]){L.push('',`${j.title} | ${j.company}${j.city?' | '+j.city:''}    ${j.dates}`);if(j.intro)L.push(j.intro);for(const b of j.bullets||[])L.push('• '+b);
+    for(const x of j.earlier||[]){L.push(`${x.title}    ${x.dates}`);for(const b of x.bullets||[])L.push('• '+b)}}
+  L.push('','EDUCATION',...(r.education||[]));
+  if(r.certs)L.push('','CERTIFICATES',r.certs);
+  if(r.ai&&r.ai.length){L.push('',sideTitle().toUpperCase());for(const b of r.ai)L.push('• '+b)}
+  L.push('','SKILLS & TOOLS','Skills: '+(r.skills||''),'Tools: '+(r.tools||''),'','LANGUAGES',r.languages||'');
+  return L.join('\n');
+}
+const slug=t=>String(t||'').replace(/\(\s*[mwfdx]\s*\/\s*[mwfdx]\s*(\/\s*[mwfdx]\s*)?\)/gi,'').replace(/[äÄöÖüÜß]/g,c=>({ä:'ae',Ä:'Ae',ö:'oe',Ö:'Oe',ü:'ue',Ü:'Ue',ß:'ss'}[c])).normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+function fileName(a,kind){return [slug(profile.name)||'Application',kind,slug((a.company||'').replace(LEGAL,'')),slug(a.role)].filter(Boolean).join('_').replace(/-/g,'_').replace(/_+/g,'_')+'.docx'}
+function fileBase(a){return [a.company,a.role].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Application'}
+function wordDoc(title,body){return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:10.5pt Aptos,Calibri,Arial,sans-serif}h4{font-size:16pt;margin:0}h5{font-size:12pt;border-bottom:1px solid #000;margin:10pt 0 3pt}.job,.role2{font-weight:bold;margin-top:6pt}.role2{font-style:italic}ul{margin:2pt 0}p{margin:2pt 0}.letter{white-space:pre-wrap}</style></head><body>${body}</body></html>`}
+
+/* ---------- real .docx, built on the layout of the General CV ---------- */
+const TPL={"ct": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cTypes xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\u003cDefault ContentType=\"application/xml\" Extension=\"xml\"/>\u003cDefault ContentType=\"application/vnd.openxmlformats-officedocument.obfuscatedFont\" Extension=\"odttf\"/>\u003cDefault ContentType=\"application/vnd.openxmlformats-package.relationships+xml\" Extension=\"rels\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml\" PartName=\"/word/settings.xml\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\" PartName=\"/word/styles.xml\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml\" PartName=\"/word/fontTable.xml\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\" PartName=\"/word/numbering.xml\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\" PartName=\"/word/document.xml\"/>\u003cOverride ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\" PartName=\"/word/theme/theme1.xml\"/>\u003c/Types>", "styles": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cw:styles xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\" xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns=\"http://schemas.microsoft.com/office/tasks/2019/documenttasks\" xmlns:cr=\"http://schemas.microsoft.com/office/comments/2020/reactions\">\u003cw:docDefaults>\u003cw:rPrDefault>\u003cw:rPr>\u003cw:rFonts w:ascii=\"Aptos\" w:cs=\"Aptos\" w:eastAsia=\"Aptos\" w:hAnsi=\"Aptos\"/>\u003cw:sz w:val=\"21\"/>\u003cw:szCs w:val=\"21\"/>\u003cw:lang w:val=\"en_GB\"/>\u003c/w:rPr>\u003c/w:rPrDefault>\u003cw:pPrDefault>\u003cw:pPr>\u003cw:spacing w:after=\"60\" w:line=\"276\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003c/w:pPrDefault>\u003c/w:docDefaults>\u003cw:style w:type=\"table\" w:styleId=\"TableNormal\" w:default=\"1\">\u003cw:name w:val=\"TableNormal\"/>\u003cw:tblPr>\u003cw:tblCellMar>\u003cw:top w:w=\"100.0\" w:type=\"dxa\"/>\u003cw:left w:w=\"100.0\" w:type=\"dxa\"/>\u003cw:bottom w:w=\"100.0\" w:type=\"dxa\"/>\u003cw:right w:w=\"100.0\" w:type=\"dxa\"/>\u003c/w:tblCellMar>\u003c/w:tblPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Normal\" w:default=\"1\">\u003cw:name w:val=\"normal\"/>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading1\">\u003cw:name w:val=\"heading 1\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:pBdr>\u003cw:bottom w:color=\"000000\" w:space=\"1\" w:sz=\"4\" w:val=\"single\"/>\u003c/w:pBdr>\u003cw:spacing w:after=\"70\" w:before=\"188\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"24\"/>\u003cw:szCs w:val=\"24\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading2\">\u003cw:name w:val=\"heading 2\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:tabs>\u003cw:tab w:val=\"right\" w:leader=\"none\" w:pos=\"9890\"/>\u003c/w:tabs>\u003cw:spacing w:after=\"30\" w:before=\"100\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading3\">\u003cw:name w:val=\"heading 3\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:keepLines w:val=\"1\"/>\u003cw:pageBreakBefore w:val=\"0\"/>\u003cw:spacing w:after=\"80\" w:before=\"280\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"28\"/>\u003cw:szCs w:val=\"28\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading4\">\u003cw:name w:val=\"heading 4\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:keepLines w:val=\"1\"/>\u003cw:pageBreakBefore w:val=\"0\"/>\u003cw:spacing w:after=\"40\" w:before=\"240\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"24\"/>\u003cw:szCs w:val=\"24\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading5\">\u003cw:name w:val=\"heading 5\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:keepLines w:val=\"1\"/>\u003cw:pageBreakBefore w:val=\"0\"/>\u003cw:spacing w:after=\"40\" w:before=\"220\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"22\"/>\u003cw:szCs w:val=\"22\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Heading6\">\u003cw:name w:val=\"heading 6\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:keepLines w:val=\"1\"/>\u003cw:pageBreakBefore w:val=\"0\"/>\u003cw:spacing w:after=\"40\" w:before=\"200\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"20\"/>\u003cw:szCs w:val=\"20\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Title\">\u003cw:name w:val=\"Title\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:spacing w:after=\"50\" w:line=\"240\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:b w:val=\"1\"/>\u003cw:bCs w:val=\"1\"/>\u003cw:sz w:val=\"32\"/>\u003cw:szCs w:val=\"32\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"Subtitle\">\u003cw:name w:val=\"Subtitle\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003cw:pPr>\u003cw:keepNext w:val=\"1\"/>\u003cw:keepLines w:val=\"1\"/>\u003cw:pageBreakBefore w:val=\"0\"/>\u003cw:spacing w:after=\"80\" w:before=\"360\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003cw:rPr>\u003cw:rFonts w:ascii=\"Georgia\" w:cs=\"Georgia\" w:eastAsia=\"Georgia\" w:hAnsi=\"Georgia\"/>\u003cw:i w:val=\"1\"/>\u003cw:iCs w:val=\"1\"/>\u003cw:color w:val=\"666666\"/>\u003cw:sz w:val=\"48\"/>\u003cw:szCs w:val=\"48\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"paragraph\" w:styleId=\"TableofFigures\">\u003cw:name w:val=\"table of figures\"/>\u003cw:basedOn w:val=\"Normal\"/>\u003cw:next w:val=\"Normal\"/>\u003c/w:style>\u003c/w:styles>", "numbering": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cw:numbering xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\" xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns=\"http://schemas.microsoft.com/office/tasks/2019/documenttasks\" xmlns:cr=\"http://schemas.microsoft.com/office/comments/2020/reactions\">\u003cw:abstractNum w:abstractNumId=\"1\">\u003cw:lvl w:ilvl=\"0\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"•\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"260\" w:hanging=\"260\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"1\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"2\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"3\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"4\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"5\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"6\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"7\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003cw:lvl w:ilvl=\"8\">\u003cw:start w:val=\"1\"/>\u003cw:numFmt w:val=\"bullet\"/>\u003cw:lvlText w:val=\"\"/>\u003cw:lvlJc w:val=\"left\"/>\u003cw:pPr>\u003cw:ind w:left=\"0\" w:firstLine=\"0\"/>\u003c/w:pPr>\u003cw:rPr/>\u003c/w:lvl>\u003c/w:abstractNum>\u003cw:num w:numId=\"1\">\u003cw:abstractNumId w:val=\"1\"/>\u003c/w:num>\u003c/w:numbering>", "settings": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cw:settings xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\" xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns=\"http://schemas.microsoft.com/office/tasks/2019/documenttasks\" xmlns:cr=\"http://schemas.microsoft.com/office/comments/2020/reactions\">\u003cw:embedTrueTypeFonts w:val=\"1\"/>\u003cw:defaultTabStop w:val=\"720\"/>\u003cw:compat>\u003cw:compatSetting w:val=\"15\" w:name=\"compatibilityMode\" w:uri=\"http://schemas.microsoft.com/office/word\"/>\u003c/w:compat>\u003cw:clrSchemeMapping w:bg1=\"light1\" w:t1=\"dark1\" w:bg2=\"light2\" w:t2=\"dark2\" w:accent1=\"accent1\" w:accent2=\"accent2\" w:accent3=\"accent3\" w:accent4=\"accent4\" w:accent5=\"accent5\" w:accent6=\"accent6\" w:hyperlink=\"hyperlink\" w:followedHyperlink=\"followedHyperlink\"/>\u003c/w:settings>", "fontTable": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cw:fonts xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\" xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns=\"http://schemas.microsoft.com/office/tasks/2019/documenttasks\" xmlns:cr=\"http://schemas.microsoft.com/office/comments/2020/reactions\">\u003cw:font w:name=\"Georgia\"/>\u003cw:font w:name=\"Aptos\"/>\u003c/w:fonts>", "theme": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003ca:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\">\u003ca:themeElements>\u003ca:clrScheme name=\"Office\">\u003ca:dk1>\u003ca:sysClr val=\"windowText\" lastClr=\"000000\"/>\u003c/a:dk1>\u003ca:lt1>\u003ca:sysClr val=\"window\" lastClr=\"FFFFFF\"/>\u003c/a:lt1>\u003ca:dk2>\u003ca:srgbClr val=\"1F497D\"/>\u003c/a:dk2>\u003ca:lt2>\u003ca:srgbClr val=\"EEECE1\"/>\u003c/a:lt2>\u003ca:accent1>\u003ca:srgbClr val=\"4F81BD\"/>\u003c/a:accent1>\u003ca:accent2>\u003ca:srgbClr val=\"C0504D\"/>\u003c/a:accent2>\u003ca:accent3>\u003ca:srgbClr val=\"9BBB59\"/>\u003c/a:accent3>\u003ca:accent4>\u003ca:srgbClr val=\"8064A2\"/>\u003c/a:accent4>\u003ca:accent5>\u003ca:srgbClr val=\"4BACC6\"/>\u003c/a:accent5>\u003ca:accent6>\u003ca:srgbClr val=\"F79646\"/>\u003c/a:accent6>\u003ca:hlink>\u003ca:srgbClr val=\"0000FF\"/>\u003c/a:hlink>\u003ca:folHlink>\u003ca:srgbClr val=\"800080\"/>\u003c/a:folHlink>\u003c/a:clrScheme>\u003ca:fontScheme name=\"Office\">\u003ca:majorFont>\u003ca:latin typeface=\"Calibri\"/>\u003ca:ea typeface=\"\"/>\u003ca:cs typeface=\"\"/>\u003ca:font script=\"Jpan\" typeface=\"ＭＳ ゴシック\"/>\u003ca:font script=\"Hang\" typeface=\"맑은 고딕\"/>\u003ca:font script=\"Hans\" typeface=\"宋体\"/>\u003ca:font script=\"Hant\" typeface=\"新細明體\"/>\u003ca:font script=\"Arab\" typeface=\"Times New Roman\"/>\u003ca:font script=\"Hebr\" typeface=\"Times New Roman\"/>\u003ca:font script=\"Thai\" typeface=\"Angsana New\"/>\u003ca:font script=\"Ethi\" typeface=\"Nyala\"/>\u003ca:font script=\"Beng\" typeface=\"Vrinda\"/>\u003ca:font script=\"Gujr\" typeface=\"Shruti\"/>\u003ca:font script=\"Khmr\" typeface=\"MoolBoran\"/>\u003ca:font script=\"Knda\" typeface=\"Tunga\"/>\u003ca:font script=\"Guru\" typeface=\"Raavi\"/>\u003ca:font script=\"Cans\" typeface=\"Euphemia\"/>\u003ca:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\u003ca:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\u003ca:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\u003ca:font script=\"Thaa\" typeface=\"MV Boli\"/>\u003ca:font script=\"Deva\" typeface=\"Mangal\"/>\u003ca:font script=\"Telu\" typeface=\"Gautami\"/>\u003ca:font script=\"Taml\" typeface=\"Latha\"/>\u003ca:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\u003ca:font script=\"Orya\" typeface=\"Kalinga\"/>\u003ca:font script=\"Mlym\" typeface=\"Kartika\"/>\u003ca:font script=\"Laoo\" typeface=\"DokChampa\"/>\u003ca:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\u003ca:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\u003ca:font script=\"Viet\" typeface=\"Times New Roman\"/>\u003ca:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\u003ca:font script=\"Geor\" typeface=\"Sylfaen\"/>\u003c/a:majorFont>\u003ca:minorFont>\u003ca:latin typeface=\"Cambria\"/>\u003ca:ea typeface=\"\"/>\u003ca:cs typeface=\"\"/>\u003ca:font script=\"Jpan\" typeface=\"ＭＳ 明朝\"/>\u003ca:font script=\"Hang\" typeface=\"맑은 고딕\"/>\u003ca:font script=\"Hans\" typeface=\"宋体\"/>\u003ca:font script=\"Hant\" typeface=\"新細明體\"/>\u003ca:font script=\"Arab\" typeface=\"Arial\"/>\u003ca:font script=\"Hebr\" typeface=\"Arial\"/>\u003ca:font script=\"Thai\" typeface=\"Cordia New\"/>\u003ca:font script=\"Ethi\" typeface=\"Nyala\"/>\u003ca:font script=\"Beng\" typeface=\"Vrinda\"/>\u003ca:font script=\"Gujr\" typeface=\"Shruti\"/>\u003ca:font script=\"Khmr\" typeface=\"DaunPenh\"/>\u003ca:font script=\"Knda\" typeface=\"Tunga\"/>\u003ca:font script=\"Guru\" typeface=\"Raavi\"/>\u003ca:font script=\"Cans\" typeface=\"Euphemia\"/>\u003ca:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\u003ca:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\u003ca:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\u003ca:font script=\"Thaa\" typeface=\"MV Boli\"/>\u003ca:font script=\"Deva\" typeface=\"Mangal\"/>\u003ca:font script=\"Telu\" typeface=\"Gautami\"/>\u003ca:font script=\"Taml\" typeface=\"Latha\"/>\u003ca:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\u003ca:font script=\"Orya\" typeface=\"Kalinga\"/>\u003ca:font script=\"Mlym\" typeface=\"Kartika\"/>\u003ca:font script=\"Laoo\" typeface=\"DokChampa\"/>\u003ca:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\u003ca:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\u003ca:font script=\"Viet\" typeface=\"Arial\"/>\u003ca:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\u003ca:font script=\"Geor\" typeface=\"Sylfaen\"/>\u003c/a:minorFont>\u003c/a:fontScheme>\u003ca:fmtScheme name=\"Office\">\u003ca:fillStyleLst>\u003ca:solidFill>\u003ca:schemeClr val=\"phClr\"/>\u003c/a:solidFill>\u003ca:gradFill rotWithShape=\"1\">\u003ca:gsLst>\u003ca:gs pos=\"0\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"50000\"/>\u003ca:satMod val=\"300000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"35000\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"37000\"/>\u003ca:satMod val=\"300000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"100000\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"15000\"/>\u003ca:satMod val=\"350000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003c/a:gsLst>\u003ca:lin ang=\"16200000\" scaled=\"1\"/>\u003c/a:gradFill>\u003ca:gradFill rotWithShape=\"1\">\u003ca:gsLst>\u003ca:gs pos=\"0\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"100000\"/>\u003ca:shade val=\"100000\"/>\u003ca:satMod val=\"130000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"100000\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"50000\"/>\u003ca:shade val=\"100000\"/>\u003ca:satMod val=\"350000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003c/a:gsLst>\u003ca:lin ang=\"16200000\" scaled=\"0\"/>\u003c/a:gradFill>\u003c/a:fillStyleLst>\u003ca:lnStyleLst>\u003ca:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\u003ca:solidFill>\u003ca:schemeClr val=\"phClr\">\u003ca:shade val=\"95000\"/>\u003ca:satMod val=\"105000\"/>\u003c/a:schemeClr>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003ca:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\u003ca:solidFill>\u003ca:schemeClr val=\"phClr\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003ca:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\u003ca:solidFill>\u003ca:schemeClr val=\"phClr\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/a:lnStyleLst>\u003ca:effectStyleLst>\u003ca:effectStyle>\u003ca:effectLst>\u003ca:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\">\u003ca:srgbClr val=\"000000\">\u003ca:alpha val=\"38000\"/>\u003c/a:srgbClr>\u003c/a:outerShdw>\u003c/a:effectLst>\u003c/a:effectStyle>\u003ca:effectStyle>\u003ca:effectLst>\u003ca:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\u003ca:srgbClr val=\"000000\">\u003ca:alpha val=\"35000\"/>\u003c/a:srgbClr>\u003c/a:outerShdw>\u003c/a:effectLst>\u003c/a:effectStyle>\u003ca:effectStyle>\u003ca:effectLst>\u003ca:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\u003ca:srgbClr val=\"000000\">\u003ca:alpha val=\"35000\"/>\u003c/a:srgbClr>\u003c/a:outerShdw>\u003c/a:effectLst>\u003ca:scene3d>\u003ca:camera prst=\"orthographicFront\">\u003ca:rot lat=\"0\" lon=\"0\" rev=\"0\"/>\u003c/a:camera>\u003ca:lightRig rig=\"threePt\" dir=\"t\">\u003ca:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/>\u003c/a:lightRig>\u003c/a:scene3d>\u003ca:sp3d>\u003ca:bevelT w=\"63500\" h=\"25400\"/>\u003c/a:sp3d>\u003c/a:effectStyle>\u003c/a:effectStyleLst>\u003ca:bgFillStyleLst>\u003ca:solidFill>\u003ca:schemeClr val=\"phClr\"/>\u003c/a:solidFill>\u003ca:gradFill rotWithShape=\"1\">\u003ca:gsLst>\u003ca:gs pos=\"0\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"40000\"/>\u003ca:satMod val=\"350000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"40000\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"45000\"/>\u003ca:shade val=\"99000\"/>\u003ca:satMod val=\"350000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"100000\">\u003ca:schemeClr val=\"phClr\">\u003ca:shade val=\"20000\"/>\u003ca:satMod val=\"255000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003c/a:gsLst>\u003ca:path path=\"circle\">\u003ca:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/>\u003c/a:path>\u003c/a:gradFill>\u003ca:gradFill rotWithShape=\"1\">\u003ca:gsLst>\u003ca:gs pos=\"0\">\u003ca:schemeClr val=\"phClr\">\u003ca:tint val=\"80000\"/>\u003ca:satMod val=\"300000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003ca:gs pos=\"100000\">\u003ca:schemeClr val=\"phClr\">\u003ca:shade val=\"30000\"/>\u003ca:satMod val=\"200000\"/>\u003c/a:schemeClr>\u003c/a:gs>\u003c/a:gsLst>\u003ca:path path=\"circle\">\u003ca:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/>\u003c/a:path>\u003c/a:gradFill>\u003c/a:bgFillStyleLst>\u003c/a:fmtScheme>\u003c/a:themeElements>\u003ca:objectDefaults>\u003ca:spDef>\u003ca:spPr/>\u003ca:bodyPr/>\u003ca:lstStyle/>\u003ca:style>\u003ca:lnRef idx=\"1\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:lnRef>\u003ca:fillRef idx=\"3\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:fillRef>\u003ca:effectRef idx=\"2\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:effectRef>\u003ca:fontRef idx=\"minor\">\u003ca:schemeClr val=\"lt1\"/>\u003c/a:fontRef>\u003c/a:style>\u003c/a:spDef>\u003ca:lnDef>\u003ca:spPr/>\u003ca:bodyPr/>\u003ca:lstStyle/>\u003ca:style>\u003ca:lnRef idx=\"2\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:lnRef>\u003ca:fillRef idx=\"0\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:fillRef>\u003ca:effectRef idx=\"1\">\u003ca:schemeClr val=\"accent1\"/>\u003c/a:effectRef>\u003ca:fontRef idx=\"minor\">\u003ca:schemeClr val=\"tx1\"/>\u003c/a:fontRef>\u003c/a:style>\u003c/a:lnDef>\u003c/a:objectDefaults>\u003ca:extraClrSchemeLst/>\u003c/a:theme>", "rels": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cRelationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\u003cRelationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/>\u003c/Relationships>", "open": "\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\u003cw:document xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:w10=\"urn:schemas-microsoft-com:office:word\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:wne=\"http://schemas.microsoft.com/office/word/2006/wordml\" xmlns:sl=\"http://schemas.openxmlformats.org/schemaLibrary/2006/main\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:pic=\"http://schemas.openxmlformats.org/drawingml/2006/picture\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:lc=\"http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas\" xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:wps=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\" xmlns:wpg=\"http://schemas.microsoft.com/office/word/2010/wordprocessingGroup\" xmlns:w14=\"http://schemas.microsoft.com/office/word/2010/wordml\" xmlns:w15=\"http://schemas.microsoft.com/office/word/2012/wordml\" xmlns:w16=\"http://schemas.microsoft.com/office/word/2018/wordml\" xmlns:w16cex=\"http://schemas.microsoft.com/office/word/2018/wordml/cex\" xmlns:w16cid=\"http://schemas.microsoft.com/office/word/2016/wordml/cid\" xmlns=\"http://schemas.microsoft.com/office/tasks/2019/documenttasks\" xmlns:cr=\"http://schemas.microsoft.com/office/comments/2020/reactions\">\u003cw:body>"};
+const xe=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LINKRE=/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g;
+function contactParts(str){const out=[];let i=0,m;LINKRE.lastIndex=0;const t=String(str||'');while((m=LINKRE.exec(t))){if(m.index>i)out.push({t:t.slice(i,m.index)});out.push({t:m[1],url:m[2]});i=m.index+m[0].length}if(i<t.length)out.push({t:t.slice(i)});return out}
+const plainContact=s=>contactParts(s).map(p=>p.t).join('');
+function rpr(o){if(!o)return '';const b=o.b?1:0,i=o.i?1:0;return `<w:rPr><w:rFonts w:ascii="Aptos" w:cs="Aptos" w:eastAsia="Aptos" w:hAnsi="Aptos"/><w:b w:val="${b}"/><w:bCs w:val="${b}"/><w:i w:val="${i}"/><w:iCs w:val="${i}"/><w:color w:val="${o.color||'000000'}"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:u w:val="${o.u?'single':'none'}"/></w:rPr>`}
+function R(t,o){return '<w:r>'+rpr(o)+String(t).split('\t').map((x,k)=>(k?'<w:tab/>':'')+(x?`<w:t xml:space="preserve">${xe(x)}</w:t>`:'')).join('')+'</w:r>'}
+const P=(ppr,runs)=>`<w:p><w:pPr>${ppr}</w:pPr>${runs}</w:p>`;
+const BUL='<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr><w:spacing w:after="28" w:before="0" w:line="240" w:lineRule="auto"/><w:ind w:left="260" w:right="0" w:hanging="260"/><w:jc w:val="left"/>';
+function DocB(){
+  const links=[];
+  const D={
+    title:t=>P('<w:pStyle w:val="Title"/>',R(t)),
+    tagline:t=>P('<w:spacing w:after="40" w:before="0" w:line="276" w:lineRule="auto"/>',R(t,{b:1,color:'404040'})),
+    contact:(t,after)=>P(`<w:spacing w:after="${after??284}" w:before="0" w:line="276" w:lineRule="auto"/>`,contactParts(t).map(p=>{if(!p.url)return R(p.t,{});links.push(p.url);return `<w:hyperlink r:id="rIdL${links.length}">${R(p.t,{color:'467886',u:1})}</w:hyperlink>`}).join('')),
+    h1:t=>P('<w:pStyle w:val="Heading1"/>',R(t)),
+    h2:(l,r,it)=>P('<w:pStyle w:val="Heading2"/><w:tabs><w:tab w:val="right" w:leader="none" w:pos="9890"/></w:tabs>',(r=String(r).replace(/ /g,'\u00a0').replace(/–/g,'\u2060–\u2060'),it?R(l+'\t'+r,{b:1,i:1}):R(l+'\t'+r))),
+    p:(t,keep)=>P(keep?'<w:keepNext w:val="1"/>':'',R(t)),
+    lp:t=>P('<w:spacing w:after="200"/>',String(t).split('\n').map((x,k)=>(k?'<w:r><w:br/></w:r>':'')+R(x)).join('')),
+    bullet:b=>{const m=String(b).match(/^([^:]{2,60}):\s+([\s\S]*)$/);return P(BUL,m?R(m[1]+': ',{b:1})+R(m[2],{}):R(b,{}))},
+    label:(l,t)=>P('',R(l+': ',{b:1,i:1,color:'000000'}).replace('<w:color w:val="000000"/>','')+R(t)),
+    links
+  };return D;
+}
+function cvBody(r,p,D){
+  const out=[D.title(p.name+(r.headline?' – '+r.headline:''))];
+  if(r.tagline||p.tagline)out.push(D.tagline(r.tagline||p.tagline));
+  out.push(D.contact(p.contact),D.h1('About Me'));
+  for(const x of String(r.about||'').split(/\n\s*\n/))if(x.trim())out.push(D.p(x.trim()));
+  out.push(D.h1('Work Experience'));
+  for(const j of r.jobs||[]){
+    out.push(D.h2(`${j.title} | ${j.company}${j.city?' | '+j.city:''}`,j.dates||''));
+    if(j.intro)out.push(D.p(j.intro,true));
+    for(const b of j.bullets||[])out.push(D.bullet(b));
+    for(const x of j.earlier||[]){out.push(D.h2(x.title,x.dates||'',true));for(const b of x.bullets||[])out.push(D.bullet(b))}
+  }
+  out.push(D.h1('Education'));
+  for(const e of r.education||[])out.push(D.p(e));
+  if(r.certs)out.push(D.h1('Certificates'),D.p(r.certs));
+  if(r.ai&&r.ai.length){out.push(D.h1(sideTitle()));for(const b of r.ai)out.push(D.bullet(b))}
+  out.push(D.h1('Skills & Tools'),D.label('Skills',r.skills||''),D.label('Tools',r.tools||''));
+  out.push(D.h1('Languages'),D.p(r.languages||''));
+  return out.join('');
+}
+function letterBody(t,p,D){
+  const out=[D.title(p.name||''),D.contact(p.contact,360)];
+  for(const para of String(t||'').split(/\n\s*\n/))if(para.trim())out.push(D.lp(para.trim()));
+  return out.join('');
+}
+const cvParas=(r,p)=>D=>cvBody(r,p,D);
+function sideTitle(){return String(profile.sideTitle||'').trim()||'Side Projects'}
+const letterParas=a=>({letter:a});
+const LTPL_STYLES="\u003c?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\u003cw:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\u003cw:docDefaults>\u003cw:rPrDefault>\u003cw:rPr>\u003cw:rFonts w:ascii=\"Aptos\" w:eastAsia=\"Aptos\" w:hAnsi=\"Aptos\" w:cs=\"Aptos\"/>\u003cw:sz w:val=\"22\"/>\u003cw:szCs w:val=\"22\"/>\u003cw:lang w:val=\"en-US\" w:eastAsia=\"en-US\" w:bidi=\"ar-SA\"/>\u003c/w:rPr>\u003c/w:rPrDefault>\u003cw:pPrDefault>\u003cw:pPr>\u003cw:spacing w:after=\"200\" w:line=\"276\" w:lineRule=\"auto\"/>\u003c/w:pPr>\u003c/w:pPrDefault>\u003c/w:docDefaults>\u003cw:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\">\u003cw:name w:val=\"Normal\"/>\u003cw:qFormat/>\u003cw:rPr>\u003cw:rFonts w:ascii=\"Aptos\" w:eastAsia=\"Aptos\" w:hAnsi=\"Aptos\"/>\u003c/w:rPr>\u003c/w:style>\u003cw:style w:type=\"character\" w:default=\"1\" w:styleId=\"DefaultParagraphFont\">\u003cw:name w:val=\"Default Paragraph Font\"/>\u003cw:uiPriority w:val=\"1\"/>\u003cw:unhideWhenUsed/>\u003c/w:style>\u003cw:style w:type=\"table\" w:default=\"1\" w:styleId=\"TableNormal\">\u003cw:name w:val=\"Normal Table\"/>\u003cw:uiPriority w:val=\"99\"/>\u003cw:semiHidden/>\u003cw:unhideWhenUsed/>\u003cw:tblPr>\u003cw:tblInd w:w=\"0\" w:type=\"dxa\"/>\u003cw:tblCellMar>\u003cw:top w:w=\"0\" w:type=\"dxa\"/>\u003cw:left w:w=\"108\" w:type=\"dxa\"/>\u003cw:bottom w:w=\"0\" w:type=\"dxa\"/>\u003cw:right w:w=\"108\" w:type=\"dxa\"/>\u003c/w:tblCellMar>\u003c/w:tblPr>\u003c/w:style>\u003cw:style w:type=\"numbering\" w:default=\"1\" w:styleId=\"NoList\">\u003cw:name w:val=\"No List\"/>\u003cw:uiPriority w:val=\"99\"/>\u003cw:semiHidden/>\u003cw:unhideWhenUsed/>\u003c/w:style>\u003cw:style w:type=\"character\" w:styleId=\"Hyperlink\">\u003cw:name w:val=\"Hyperlink\"/>\u003cw:basedOn w:val=\"DefaultParagraphFont\"/>\u003cw:uiPriority w:val=\"99\"/>\u003cw:unhideWhenUsed/>\u003cw:rPr>\u003cw:color w:val=\"0000FF\" w:themeColor=\"hyperlink\"/>\u003cw:u w:val=\"single\"/>\u003c/w:rPr>\u003c/w:style>\u003c/w:styles>";
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function longDate(iso){const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return iso||'';return (+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]}
+function cleanLetter(t){let L=String(t||'').replace(/\r/g,'').trim().split('\n');
+  if(L.length&&/^\s*(dear|hello|hi)\b/i.test(L[0]))L=L.slice(1);
+  const k=L.findIndex(x=>/^\s*(kind|best|warm)\s+regards|^\s*sincerely|^\s*yours\s/i.test(x));if(k>-1)L=L.slice(0,k);
+  return L.join('\n').trim()}
+const LEGAL=/[\s,]+(GmbH\s*&\s*Co\.?\s*KG|GmbH|gGmbH|AG|SE|KG|KGaA|UG(\s*\(haftungsbeschränkt\))?|e\.\s?V\.|Ltd\.?|Inc\.?|LLC|B\.V\.|N\.V\.|S\.A\.|plc)$/i;
+function senderCity(){const first=String(profile.contact||'').split('|')[0].trim();return first&&!/[\[\]@+]/.test(first)?first:''}
+function letterInfo(a){const r=a.result||{},rc=r.recipient||{};const company=a.company||r.company||'',role=a.role||r.role||'';
+  const short=company.replace(LEGAL,'').trim()||company;const contact=String(rc.contact||'').trim();
+  const pc=String(rc.postcodeCity||'').trim()||String(r.location||'').trim();
+  const recipient=[company,contact?(rc.department?contact+', '+rc.department:contact):String(rc.department||'').trim(),String(rc.street||'').trim(),pc].filter(Boolean);
+  const ref=String(r.reference||'').trim();
+  return{company,role,recipient,senderName:profile.name||'',senderAddress:String(profile.address||'').trim(),sign:profile.letterSign||profile.contact||'',
+    date:(senderCity()?senderCity()+', ':'')+longDate(a.created),subject:'Application for the position of '+role+(ref?' – Ref. '+ref:''),
+    greeting:contact?'Dear '+contact+',':'Dear '+(short||'Hiring')+' Team,',body:cleanLetter(r.coverLetter),closing:'Best regards,',name:profile.name||'',enclosure:'Enclosure: CV'}}
+async function letterDocx(a){
+  const L=letterInfo(a),links=[],RP='<w:rPr><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>';
+  const run=(t,rp)=>`<w:r>${rp||RP}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const p=(runs,o={})=>`<w:p><w:pPr><w:spacing w:before="0" w:after="${o.after||0}" w:line="264" w:lineRule="auto"/>${o.jc?'<w:jc w:val="'+o.jc+'"/>':''}</w:pPr>${runs}</w:p>`;
+  const B='<w:rPr><w:b/><w:bCs/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>';
+  const linkRuns=str=>contactParts(str).map(x=>{if(!x.url)return run(x.t);links.push(x.url);return `<w:hyperlink r:id="rIdL${links.length}" w:history="1">${run(x.t,'<w:rPr><w:rStyle w:val="Hyperlink"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>')}</w:hyperlink>`}).join('');
+  const out=[p(run(L.senderName,'<w:rPr><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>'))];
+  if(L.senderAddress)out.push(p(run(L.senderAddress)));
+  out.push(p('',{after:240}));
+  L.recipient.forEach((x,i)=>out.push(p(run(x),{after:i===L.recipient.length-1?360:0})));
+  out.push(p(run(L.date),{jc:'right',after:360}),p(run(L.subject,B),{after:240}),p(run(L.greeting),{after:160}));
+  for(const para of L.body.split(/\n\s*\n/).filter(x=>x.trim()))out.push(p(para.trim().split('\n').map((x,k)=>(k?'<w:r><w:br/></w:r>':'')+run(x)).join(''),{after:140}));
+  out.push(p(run(L.closing),{after:0}),p(''),p(''),p(run(L.name)),p(linkRuns(L.sign),{after:240}),p(run(L.enclosure)));
+  const z=new JSZip(),T='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+T+'officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/styles.xml',LTPL_STYLES.replace('w:val="en-US" w:eastAsia','w:val="en-GB" w:eastAsia'));
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+T+'styles" Target="styles.xml"/>'+links.map((u,k)=>`<Relationship Id="rIdL${k+1}" Type="${T}hyperlink" Target="${xe(u)}" TargetMode="External"/>`).join('')+'</Relationships>');
+  z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+out.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/></w:sectPr></w:body></w:document>');
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function docx(build){
+  if(build&&build.letter)return letterDocx(build.letter);
+  const D=DocB(),body=build(D),z=new JSZip();
+  z.file('[Content_Types].xml',TPL.ct);z.file('_rels/.rels',TPL.rels);
+  z.file('word/styles.xml',TPL.styles);z.file('word/numbering.xml',TPL.numbering);z.file('word/settings.xml',TPL.settings);
+  z.file('word/fontTable.xml',TPL.fontTable);z.file('word/theme/theme1.xml',TPL.theme);
+  const T='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    [['rId1','theme','theme/theme1.xml'],['rId2','settings','settings.xml'],['rId3','fontTable','fontTable.xml'],['rId4','numbering','numbering.xml'],['rId5','styles','styles.xml']].map(([i,t,f])=>`<Relationship Id="${i}" Type="${T}${t}" Target="${f}"/>`).join('')+
+    D.links.map((u,k)=>`<Relationship Id="rIdL${k+1}" Type="${T}hyperlink" Target="${xe(u)}" TargetMode="External"/>`).join('')+'</Relationships>');
+  z.file('word/document.xml',TPL.open+body+'<w:sectPr><w:pgSz w:h="16838" w:w="11906" w:orient="portrait"/><w:pgMar w:bottom="794" w:top="1012" w:left="1008" w:right="1008" w:header="0" w:footer="0"/><w:pgNumType w:start="1"/></w:sectPr></w:body></w:document>');
+  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+function letterHTML(a){const L=letterInfo(a),m='margin:0';
+  return `<p style="${m};font-weight:700">${esc(L.senderName)}</p>${L.senderAddress?'<p style="'+m+'">'+esc(L.senderAddress)+'</p>':''}<div style="height:22px"></div>
+  ${L.recipient.map(x=>'<p style="'+m+'">'+esc(x)+'</p>').join('')}<p style="margin:16px 0;text-align:right">${esc(L.date)}</p>
+  <p style="margin:0 0 12px;font-weight:700">${esc(L.subject)}</p><p style="margin:0 0 8px">${esc(L.greeting)}</p>${L.body.split(/\n\s*\n/).filter(x=>x.trim()).map(x=>'<p class="letter" style="margin:0 0 8px">'+esc(x.trim())+'</p>').join('')}
+  <p style="margin:0 0 36px">${esc(L.closing)}</p><p style="${m}">${esc(L.name)}</p><p style="margin:0 0 12px">${contactParts(L.sign).map(x=>x.url?'<u class="lnk">'+esc(x.t)+'</u>':esc(x.t)).join('')}</p><p style="${m}">${esc(L.enclosure)}</p>`}
+function letterText(a){const L=letterInfo(a);return [[L.senderName,L.senderAddress].filter(Boolean).join('\n'),L.recipient.join('\n'),L.date,L.subject,L.greeting,L.body,L.closing+'\n\n\n'+L.name+'\n'+plainContact(L.sign),L.enclosure].join('\n\n')}
+function renderResult(box,a){
+  const r=a.result,p=profile;
+  box.innerHTML=`
+  <div data-part="dl"><div class="dlrow">
+    <button class="btn primary big" type="button" data-x="dlcv" data-dl>Download CV (Word)</button>
+    <button class="btn primary big" type="button" data-x="dlcl" data-dl>Download cover letter (Word)</button>
+  </div></div>
+  <div data-part="main">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start">
+    <div><h2 style="margin:0">${esc(a.role||'Untitled role')}</h2><div class="note" style="margin:2px 0 0">${esc(a.company||'')}${a.market?' · '+esc(a.market):''} · ${esc(a.created||'')}</div></div>
+    <button class="btn small" type="button" data-x="rewrite">Rewrite with current facts</button>
+  </div>
+  ${(r.keywords||[]).length?'<div class="chips" aria-label="Key terms">'+r.keywords.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>':''}
+  <div class="tabs2" role="tablist">
+    <button role="tab" aria-selected="true" data-t="cv">CV</button>
+    <button role="tab" aria-selected="false" data-t="cl">Cover letter</button>
+    <button role="tab" aria-selected="false" data-t="fit">Fit &amp; gaps</button>
+    <button role="tab" aria-selected="false" data-t="post">Job post</button>
+  </div>
+  <div data-p="cv"><div class="paper">${cvHTML(r,p)}</div></div>
+  <div data-p="cl" hidden><div class="paper">${letterHTML(a)}</div></div>
+  <div data-p="fit" hidden><h3>Why you fit</h3>${list(r.fit)}<h3 style="margin-top:12px">Not covered by your facts</h3>${(r.gaps||[]).length?list(r.gaps):'<p class="note">Nothing major.</p>'}</div>
+  <div data-p="post" hidden>${a.link&&/^https:\/\//.test(a.link)?'<p><a href="'+esc(a.link)+'" target="_blank" rel="noopener">Open the original posting</a></p>':''}<div class="paper letter">${esc(a.post)}</div></div>
+  </div>
+  <div data-part="acts"><div class="btns" style="margin-top:0">
+    <button class="btn" type="button" data-x="copycv">Copy CV</button>
+    <button class="btn" type="button" data-x="copycl">Copy cover letter</button>
+    <button class="btn" type="button" data-x="drive">${a.drive?'Save to Drive again':'Save to Drive'}</button>
+    ${a.drive&&a.drive.cv?'<a class="btn" target="_blank" rel="noopener" href="'+esc(a.drive.cv)+'">Open CV in Drive</a>':''}
+    ${a.drive&&a.drive.cl?'<a class="btn" target="_blank" rel="noopener" href="'+esc(a.drive.cl)+'">Open cover letter in Drive</a>':''}
+    <button class="btn" type="button" data-x="sheet">${a.sheet?'Add to sheet again':'Add to sheet'}</button>
+  </div>
+  <div class="status" data-s role="status"></div></div>`;
+  if(!downloads)for(const b of box.querySelectorAll('[data-dl]'))b.hidden=true;
+  box.dataset.id=a.id;
+}
+function showTailor(a){
+  const tmp=document.createElement('div');renderResult(tmp,a);
+  for(const p of ['dl','main','acts']){const el=$('#b-'+p);el.replaceChildren(...tmp.querySelector('[data-part="'+p+'"]').childNodes);el.classList.remove('pending');el.dataset.id=a.id}
+  addHandles();
+}
+const Q=(k,sel)=>[...document.querySelectorAll('[data-scope="'+k+'"] '+sel)];
+async function onResultClick(e){
+  const sc=e.target.closest('[data-scope]');if(!sc||e.target.closest('.handle'))return;
+  const k=sc.dataset.scope,id=k==='t'?$('#b-main').dataset.id:$('#appResult').dataset.id;
+  const t=e.target.closest('[data-t]');
+  if(t){for(const b of Q(k,'[data-t]'))b.setAttribute('aria-selected',b===t);
+    for(const p of Q(k,'[data-p]'))p.hidden=p.dataset.p!==t.dataset.t;return}
+  const x=e.target.closest('[data-x]');if(!x)return;
+  const a=apps.find(z=>z.id===id);if(!a)return;
+  const st=Q(k,'[data-s]')[0];st.className='status';
+  try{
+    if(x.dataset.x==='copycv'){await navigator.clipboard.writeText(cvText(a.result,profile));st.textContent='CV copied.'}
+    if(x.dataset.x==='copycl'){await navigator.clipboard.writeText(letterText(a));st.textContent='Cover letter copied.'}
+    if(x.dataset.x==='dlcv'||x.dataset.x==='dlcl'){
+      const cv=x.dataset.x==='dlcv',name=fileBase(a)+(cv?' - CV - ':' - Cover letter - ')+(profile.name||'');
+      if(window.JSZip){await downloads.save({filename:fileName(a,cv?'CV':'Cover_Letter'),data:await docx(cv?cvParas(a.result,profile):letterParas(a))});st.textContent=(cv?'CV':'Cover letter')+' downloaded as a Word file.'}
+      else await downloads.save({filename:name.trim()+'.html',data:new Blob([wordDoc(cv?'CV':'Cover letter',cv?`<div>${cvHTML(a.result,profile)}</div>`:`<div>${letterHTML(a)}</div>`)],{type:'text/html'})});
+    }
+    if(x.dataset.x==='rewrite')await rewrite(a,k,st);
+    if(x.dataset.x==='drive'){x.disabled=true;st.textContent='Saving to Google Drive…';const m=await saveToDrive(a);if(a.drive&&!a.drive.failed){if(k==='t')showTailor(a);else renderResult($('#appResult'),a)}Q(k,'[data-s]')[0].textContent=m}
+    if(x.dataset.x==='sheet'){x.disabled=true;st.textContent='Adding to your sheet…';st.textContent=await addToSheet(a);x.disabled=false}
+  }catch(err){st.className='status err';st.textContent=errText(err)}
+}
+$('#page').addEventListener('click',onResultClick);
+
+async function rewrite(a,k,st){
+  if(busy)return;busy=true;
+  for(const b of document.querySelectorAll('[data-x=rewrite]'))b.disabled=true;
+  st.innerHTML='<span class="spin"></span> Rewriting with your current facts…';
+  try{
+    const r=await generate(a);
+    a.result=r;a.updated=today();
+    if(k==='t')showTailor(a);else renderResult($('#appResult'),a);
+    const st2=Q(k,'[data-s]')[0];st2.textContent='Rewritten. Saving…';
+    await saveApp(a);st2.textContent='Rewritten and saved.';
+  }finally{busy=false;for(const b of document.querySelectorAll('[data-x=rewrite]'))b.disabled=false}
+}
+
+/* ---------- google sheet ---------- */
+function connErr(e,svc,again){
+  const c=e&&e.code;
+  if(c==='needs_reauth')return 'reconnect '+svc+' in claude.ai Settings → Connectors.';
+  if(c==='server_not_connected'||c==='selection_required')return svc+' isn\'t connected. Check claude.ai Settings → Connectors.';
+  if(c==='not_in_manifest'||c==='approval_required'||c==='consent_required')return 'the page needs your permission to use '+svc+'. Allow it and press "'+again+'".';
+  if(c==='server_unavailable'||c==='upstream_error')return 'Google did not answer clearly, so it may or may not have worked. Check before pressing "'+again+'".';
+  return (e&&e.message)||'unknown error';
+}
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+const driveUrl=p=>{p=p||{};const u=p.viewUrl||p.webViewLink||p.alternateLink||(p.file&&p.file.viewUrl);if(u&&/^https:\/\//.test(u))return u;const id=p.id||(p.file&&p.file.id);return id?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view':''};
+async function saveToDrive(a){
+  if(!driveFolder())return 'Not saved to Google Drive: add your Drive folder link under My facts → Connections.';
+  if(!mcp)return 'Not saved to Google Drive: connectors are not available in this view.';
+  if(!window.JSZip)return 'Not saved to Google Drive: the Word file builder did not load. Reload the page and press "Save to Drive".';
+  const base=fileBase(a)+' - ',who=(profile.name||'').trim(),DOCX='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const files=[['cv',fileName(a,'CV'),cvParas(a.result,profile)],['cl',fileName(a,'Cover_Letter'),letterParas(a)]];
+  const out={};
+  try{
+    for(const [k,title,body] of files){
+      const r=await mcp.callTool(DRIVE_SERVER,'create_file',{title:title.replace(/\s+/g,' ').trim(),parentId:driveFolder(),base64Content:await b64(await docx(body)),contentMimeType:DOCX,disableConversionToGoogleType:true});
+      out[k]=driveUrl(r&&r.payload);
+    }
+    a.drive=out;try{await saveApp(a)}catch{}
+    for(const b of document.querySelectorAll('[data-x=drive]'))b.textContent='Save to Drive again';
+    return 'CV and cover letter saved to your Google Drive folder.';
+  }catch(e){
+    if(out.cv){a.drive=out;try{await saveApp(a)}catch{}}
+    return (out.cv?'The CV was saved to Drive, but the cover letter was not: ':'Not saved to Google Drive: ')+connErr(e,'Google Drive','Save to Drive');
+  }
+}
+async function addToSheet(a){
+  if(!sheetId())return 'Not added to a sheet: add your Google Sheet link under My facts → Connections.';
+  if(!mcp)return 'Not added to your Google Sheet: connectors are not available in this view.';
+  try{
+    await mcp.callTool(SHEET_SERVER,'append_values',{spreadsheetId:sheetId(),range:'A1',
+      values:[[a.company,a.role,'Applied','','',a.link,a.created,'','']]});
+    a.sheet=true;try{await saveApp(a)}catch{}
+    for(const b of document.querySelectorAll('[data-x=sheet]'))b.textContent='Add to sheet again';
+    return 'Added to your job-search sheet (Applied, '+a.created+(a.link?'':', no link found in the post')+').';
+  }catch(e){
+    const c=e&&e.code;
+    if(c==='needs_reauth')return 'Not added to your sheet: reconnect Google Sheets in claude.ai Settings → Connectors.';
+    if(c==='server_not_connected'||c==='selection_required')return 'Not added to your sheet: Google Sheets isn\'t connected. Check claude.ai Settings → Connectors.';
+    if(c==='not_in_manifest'||c==='approval_required'||c==='consent_required')return 'Not added to your sheet: the page needs your permission to use Google Sheets. Allow it and use "Add to sheet".';
+    if(c==='server_unavailable'||c==='upstream_error')return 'The sheet may or may not have been updated (Google did not answer clearly). Check the sheet before using "Add to sheet".';
+    return 'Not added to your sheet: '+((e&&e.message)||'unknown error');
+  }
+}
+
+/* ---------- applications ---------- */
+function renderApps(){
+  $('#appCount').textContent=apps.length?'('+apps.length+')':'';
+  const q=$('#appSearch').value.trim().toLowerCase();
+  const list=apps.slice().sort((x,y)=>String(y.created).localeCompare(String(x.created))||String(y.id).localeCompare(String(x.id)))
+    .filter(a=>!q||(a.company+' '+a.role).toLowerCase().includes(q));
+  $('#appList').innerHTML=list.map(a=>`
+    <div class="card app" data-id="${esc(a.id)}">
+      <div><h3>${esc(a.role||'Untitled role')}</h3><div class="meta">${esc(a.company||'—')}${a.market?' · '+esc(a.market):''} · ${esc(a.created||'')}</div></div>
+      <div class="acts">
+        <select aria-label="Status for ${esc(a.role||'application')}" data-a="status">${STATUSES.map(s=>`<option${s===a.status?' selected':''}>${s}</option>`).join('')}</select>
+        <button class="btn small" type="button" data-a="open">Open</button>
+        <button class="btn small" type="button" data-a="refill">Reuse post</button>
+        <button class="btn small" type="button" data-a="del">Delete</button>
+      </div>
+    </div>`).join('')||`<div class="empty">${apps.length?'No match.':'No applications yet. Tailor your first one in the Tailor tab.'}</div>`;
+}
+$('#appSearch').addEventListener('input',renderApps);
+$('#appList').addEventListener('change',async e=>{
+  if(e.target.dataset.a!=='status')return;
+  const a=apps.find(z=>z.id===e.target.closest('[data-id]').dataset.id);
+  a.status=e.target.value;try{await saveApp(a)}catch(err){e.target.closest('.app').querySelector('.meta').textContent='Could not save status: '+errText(err)}
+});
+$('#appList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id,a=apps.find(z=>z.id===id);
+  if(b.dataset.a==='open'){$('#appResultCard').hidden=false;renderResult($('#appResult'),a);$('#appResultCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  if(b.dataset.a==='refill'){$('#jLink').value=a.link||'';$('#jPost').value=a.post||'';show('tailor');$('#jPost').focus()}
+  if(b.dataset.a==='del'){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirm delete';return}
+    try{await deleteApp(id);apps=apps.filter(z=>z.id!==id);if($('#appResult').dataset.id===id)$('#appResultCard').hidden=true;renderApps()}
+    catch(err){b.textContent='Delete failed'}
+  }
+});
+
+/* ---------- arrange layout ---------- */
+const page=$('#page'),LKEY='manifesto-layout';
+const blocks=()=>[...page.querySelectorAll(':scope>[data-block]')];
+const DEFAULT_ORDER=blocks().map(b=>b.dataset.block);
+let arranging=false,dragged=null;
+function addHandles(){
+  for(const b of blocks()){
+    if(b.firstElementChild&&b.firstElementChild.classList.contains('handle'))continue;
+    const h=document.createElement('div');h.className='handle';
+    h.innerHTML='<span aria-hidden="true">⠿</span><b></b><button type="button" data-h="up" aria-label="Move up">↑</button><button type="button" data-h="down" aria-label="Move down">↓</button><button type="button" data-h="w"></button>';
+    h.querySelector('b').textContent=b.dataset.name||b.dataset.block;
+    b.prepend(h);
+  }
+  for(const b of blocks())b.querySelector(':scope>.handle [data-h=w]').textContent=b.classList.contains('half')?'Full width':'Half width';
+}
+function applyLayout(L){
+  if(!L||!Array.isArray(L.order))return;
+  for(const id of L.order){const el=page.querySelector(':scope>[data-block="'+CSS.escape(id)+'"]');if(el)page.appendChild(el)}
+  for(const b of blocks())b.classList.toggle('half',(L.half||[]).includes(b.dataset.block));
+  addHandles();
+}
+function currentLayout(){return{order:blocks().map(b=>b.dataset.block),half:blocks().filter(b=>b.classList.contains('half')).map(b=>b.dataset.block)}}
+async function saveLayout(){
+  const L=currentLayout();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch{}
+  const m=$('#arrMsg');
+  if(db){try{await db.doc('prefs/layout').set(L);m.textContent='Layout saved.'}catch(e){m.textContent='Saved in this browser only.'}}
+  else m.textContent='Saved in this browser.';
+}
+const visible=b=>b.offsetParent!==null;
+page.addEventListener('click',e=>{
+  const btn=e.target.closest('.handle [data-h]');if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  const b=btn.closest('[data-block]'),vis=blocks().filter(visible),i=vis.indexOf(b);
+  if(btn.dataset.h==='up'&&i>0)page.insertBefore(b,vis[i-1]);
+  if(btn.dataset.h==='down'&&i<vis.length-1)page.insertBefore(b,vis[i+1].nextSibling);
+  if(btn.dataset.h==='w')b.classList.toggle('half');
+  addHandles();btn.focus();saveLayout();
+},true);
+page.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.handle');if(!h||!arranging||e.target.closest('button'))return;
+  dragged=h.closest('[data-block]');dragged.classList.add('dragging');h.setPointerCapture(e.pointerId);e.preventDefault();
+});
+page.addEventListener('pointermove',e=>{
+  if(!dragged)return;
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const t=under&&under.closest('#page>[data-block]');
+  if(!t||t===dragged)return;
+  const r=t.getBoundingClientRect(),side=t.classList.contains('half')||dragged.classList.contains('half');
+  const before=side&&r.width<page.clientWidth*0.75?e.clientX<r.left+r.width/2:e.clientY<r.top+r.height/2;
+  page.insertBefore(dragged,before?t:t.nextSibling);
+});
+const endDrag=()=>{if(!dragged)return;dragged.classList.remove('dragging');dragged=null;saveLayout()};
+page.addEventListener('pointerup',endDrag);page.addEventListener('pointercancel',endDrag);
+function setArranging(on){
+  arranging=on;document.body.classList.toggle('arr',on);
+  $('#arrToggle').hidden=on;$('#arrTools').hidden=!on;$('#arrMsg').textContent=on?'Drag the pink bars, or use ↑ ↓.':'';
+}
+$('#arrToggle').addEventListener('click',()=>setArranging(true));
+$('#arrDone').addEventListener('click',()=>{setArranging(false);$('#arrMsg').textContent=''});
+$('#arrReset').addEventListener('click',()=>{applyLayout({order:DEFAULT_ORDER,half:[]});saveLayout()});
+addHandles();
+try{applyLayout(JSON.parse(localStorage.getItem(LKEY)||'null'))}catch{}
+
+/* ---------- sky: pastel watercolour with sparkle dust ---------- */
+{
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gauss=()=>(rnd()+rnd()+rnd()-1.5)/1.5;
+  const B=[['blue',-6,-8,34,30],['mint',-8,34,22,30],['yellow',-6,66,30,30],['pink',28,48,30,26],['peach',66,-6,34,30],['yellow',86,18,18,26],['mint',84,42,18,22],['peach',70,70,38,34],['lilac',38,20,26,22],['blue',36,84,30,20]];
+  const dots=[];
+  for(let k=0;k<420;k++){const t=rnd(),cx=30+t*32+gauss()*9,cy=4+t*44+gauss()*8;dots.push([cx,cy,rnd()<.08?2.6:.6+rnd()*1.6,.35+rnd()*.65])}
+  for(let k=0;k<90;k++)dots.push([rnd()*100,rnd()*100,.5+rnd()*1.2,.25+rnd()*.5]);
+  const dust='<svg class="dust" aria-hidden="true">'+dots.map(([x,y,r,o],k)=>`<circle cx="${x.toFixed(2)}%" cy="${y.toFixed(2)}%" r="${r.toFixed(2)}" opacity="${o.toFixed(2)}"${k%9===0?` class="tw" style="--d:${3+k%5}s;animation-delay:-${(k%7)*.6}s"`:''}/>`).join('')+'</svg>';
+  const H=[[6,10,44,-14],[88,12,34,12],[14,70,38,8],[80,64,48,-8],[52,86,28,10],[60,30,22,-6]];
+  const heart=(x,y,w,r,i)=>`<svg class="ht" viewBox="0 0 100 90" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;--d:${7+i%5}s;animation-delay:-${i*0.7}s"><defs><radialGradient id="g${i}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6fa"/><stop offset=".5" stop-color="#f9bfd3"/><stop offset="1" stop-color="#f2a0a8"/></radialGradient></defs><path d="M50 86C20 64 2 46 2 26 2 12 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 10 25 24 0 20-18 38-48 60z" fill="url(#g${i})"/><ellipse cx="28" cy="22" rx="10" ry="6" fill="#fff" opacity=".6" transform="rotate(-30 28 22)"/></svg>`;
+  $('#sky').innerHTML=B.map(([c,x,y,w,h])=>`<div class="wc" style="left:${x}%;top:${y}%;width:${w}vw;height:${h}vw;background:var(--wc-${c})"></div>`).join('')+dust+H.map((h,i)=>heart(...h,i)).join('');
+}
+
+/* ---------- start ---------- */
+fillFacts();renderApps();
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){useLocal('Open this app on claude.ai to save your data and to ask Claude. For now, data stays only in this browser.');return}
+  c.use('sample').then(s=>{sample=s});
+  c.use('mcp').then(m=>{mcp=m});
+  c.use('downloads').then(d=>{downloads=d;for(const b of document.querySelectorAll('[data-dl]'))b.hidden=!d});
+  db=await c.use('db');
+  if(!db){useLocal('Your saved data could not be reached (are you signed in?). For now, changes stay only in this browser.');return}
+  const timer=setTimeout(()=>{$('#storeWarn').hidden=false;$('#storeWarn').textContent='Your saved data is taking a while to load…'},10000);
+  db.doc('profile/main').onSnapshot(s=>{
+    if(s.metadata.fromCache&&!s.exists)return;
+    if(!s.metadata.fromCache){storeReady=true;clearTimeout(timer);$('#storeWarn').hidden=true}
+    const active=document.activeElement&&document.activeElement.closest('#v-facts');
+    if(s.exists&&!active){profile=Object.assign(emptyProfile(),JSON.parse(JSON.stringify(s.data())));fillFacts()}
+  },err=>{clearTimeout(timer);useLocal('Could not load your saved data ('+err.code+'). Changes stay only in this browser for now.')});
+  db.doc('prefs/layout').onSnapshot(s=>{if(s.exists&&!arranging&&!dragged){applyLayout(s.data());try{localStorage.setItem(LKEY,JSON.stringify(s.data()))}catch{}}},()=>{});
+  db.collection('apps').onSnapshot(s=>{
+    const local=apps.filter(a=>!s.docs.some(d=>d.id===a.id)&&s.metadata.hasPendingWrites);
+    apps=s.docs.map(d=>Object.assign({id:d.id},JSON.parse(JSON.stringify(d.data())))).concat(local);
+    renderApps();
+  },()=>{});
+})();
+}
+</script>
+</body>
+</html>

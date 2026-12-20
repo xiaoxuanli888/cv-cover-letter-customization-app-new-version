@@ -1,0 +1,12 @@
+{
+  "db": { "rules": [ { "path": "", "read": "admin", "write": "admin" } ] },
+  "sample": {},
+  "downloads": true,
+  "ui": { "claims": "all" },
+  "mcp": {
+    "servers": [
+      { "server": "Google Sheets", "tools": ["append_values"] },
+      { "server": "Google Drive", "tools": ["create_file"] }
+    ]
+  }
+}
